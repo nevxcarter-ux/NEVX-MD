@@ -2,93 +2,107 @@
 const BOT_NAME = "NEVX-MD";
 const PREFIX = ".";
 
+const OWNER = "NEVX";
+const MODE = "PUBLIC";
+
 function showMenu() {
   return `
-╔════════════════════╗
+╔══════════════════════════╗
        🤖 ${BOT_NAME}
-╚════════════════════╝
+╚══════════════════════════╝
 
-👑 OWNER : NEVX
-⚙️ MODE : PUBLIC
+👑 OWNER : ${OWNER}
+⚙️ MODE : ${MODE}
 🔖 PREFIX : ${PREFIX}
 
-━━━━ MAIN MENU ━━━━
+━━━━━━ MAIN MENU ━━━━━━
 
-🤖 .ai
+🤖 .ai [question]
 📚 .menu
 ℹ️ .help
-⏰ .time
 👑 .owner
+⏰ .time
 
-🌍 .translate
+━━━━━━ TOOLS ━━━━━━
+
+🌍 .translate [texte]
 🖼️ .sticker
 📸 .photo
 🎬 .media
+
+━━━━━━ ENTERTAINMENT ━━━━━━
+
 ⚽ .football
 🎮 .games
+🧠 .quiz
+🎯 .joke
 
-━━━━ NEVX-MD ━━━━
-Your personal WhatsApp assistant.
+━━━━━━━━━━━━━━━━━━━━━━
+       POWERED BY NEVX
+━━━━━━━━━━━━━━━━━━━━━━
 `;
 }
 
 function handleCommand(message) {
-  const text = message.trim();
-  const command = text.toLowerCase().split(" ")[0];
-  const args = text.slice(command.length).trim();
+  const input = message.trim();
+  const command = input.split(" ")[0].toLowerCase();
+  const args = input.slice(command.length).trim();
 
   switch (command) {
-
     case ".menu":
       return showMenu();
 
     case ".help":
-      return "ℹ️ Bienvenue sur NEVX-MD ! Tape .menu pour voir les commandes.";
+      return "Bienvenue sur NEVX-MD ! Tape .menu pour voir les commandes.";
 
     case ".owner":
-      return "👑 Owner : NEVX";
+      return `👑 Owner : ${OWNER}`;
 
     case ".time":
-      return "⏰ " + new Date().toLocaleString();
+      return "⏰ " + new Date().toLocaleString("fr-FR");
 
     case ".ai":
-      return "🤖 NEVX AI : le module intelligent sera connecté prochainement.";
+      return args
+        ? "🤖 Module IA en préparation : " + args
+        : "Pose une question après .ai";
 
     case ".translate":
       return args
-        ? "🌍 Texte reçu : " + args + "\nLe moteur de traduction doit encore être connecté."
-        : "🌍 Utilisation : .translate Bonjour";
+        ? "🌍 Module de traduction en préparation : " + args
+        : "Utilisation : .translate Bonjour";
 
     case ".sticker":
-      return "🖼️ Envoie une image pour préparer un sticker. Le module média reste à connecter.";
+      return "🖼️ Module Sticker en préparation.";
 
     case ".photo":
-      return "📸 Outils photo NEVX : module en préparation.";
+      return "📸 Module Photo en préparation.";
 
     case ".media":
-      return "🎬 NEVX Media : téléchargement de médias autorisés uniquement. Module en préparation.";
+      return "🎬 Module Media en préparation. Utilise uniquement des contenus autorisés.";
 
     case ".football":
-      return "⚽ NEVX FOOTBALL\n\nActualités, résultats, classements et statistiques : connexion aux données football à venir.";
+      return "⚽ Module Football en préparation.";
 
     case ".games":
-      return "🎮 NEVX GAMES\n\nTape .quiz pour commencer un petit jeu.";
+      return "🎮 Jeux disponibles bientôt !";
 
     case ".quiz":
-      return "🎮 QUIZ NEVX\n\nQuel club est surnommé les Parisiens ?\n\nA. Real Madrid\nB. PSG\nC. Chelsea\n\nRéponds avec .answer B";
+      return "🧠 Quiz NEVX : Quelle est la capitale du Cameroun ? Tape .answer pour répondre.";
 
     case ".answer":
-      if (args.toUpperCase() === "B") {
-        return "🏆 Bonne réponse ! Le PSG est surnommé les Parisiens !";
-      }
-      return "❌ Pas tout à fait ! Essaie encore.";
+      return args.toLowerCase() === "yaoundé"
+        ? "✅ Bonne réponse !"
+        : "❌ Essaie encore !";
+
+    case ".joke":
+      return "😂 Pourquoi les programmeurs aiment-ils le café ? Parce qu'ils ont besoin de Java !";
 
     default:
-      return "❓ Commande inconnue. Tape .menu";
+      return "❌ Commande inconnue. Tape .menu";
   }
 }
 
-// TESTS
+// TEST DU PROGRAMME
 console.log(showMenu());
-console.log(handleCommand(".quiz"));
-console.log(handleCommand(".answer B"));
+console.log(handleCommand(".help"));
+console.log(handleCommand(".joke"));
