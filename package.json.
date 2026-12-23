@@ -1,8 +1,14 @@
+
 {
   "name": "nevx-md",
   "version": "1.0.0",
+  "description": "NEVX-MD WhatsApp Bot",
   "main": "main.js",
   "scripts": {
     "start": "node main.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
   }
 }
+
