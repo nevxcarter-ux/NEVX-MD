@@ -25,11 +25,11 @@ app.get("/webhook", (req, res) => {
   res.sendStatus(403);
 });
 
-async function sendMessage(to, message) {
+async function sendMessage(to, message) 
   await fetch(
-    `https://graph.facebook.com/vXX.X/${PHONE_NUMBER_ID}/messages`,
+    `https://graph.facebook.com/{v27.0./${PHONE_NUMBER_ID}/messages`,
     {
-      method: "POST",
+      method: "POST"
       headers: {
         Authorization: `Bearer ${WHATSAPP_TOKEN}`,
         "Content-Type": "application/json"
