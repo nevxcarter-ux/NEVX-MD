@@ -1,108 +1,97 @@
 
-const BOT_NAME = "NEVX-MD";
-const PREFIX = ".";
+const express = require("express");
 
-const OWNER = "NEVX";
-const MODE = "PUBLIC";
+const app = express();
+app.use(express.json());
 
-function showMenu() {
-  return `
-╔══════════════════════════╗
-       🤖 ${BOT_NAME}
-╚══════════════════════════╝
+const PORT = process.env.PORT || 3000;
+const VERIFY_TOKEN = process.env.VERIFY_TOKEN;
+const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN;
+const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID;
 
-👑 OWNER : ${OWNER}
-⚙️ MODE : ${MODE}
-🔖 PREFIX : ${PREFIX}
+app.get("/", (req, res) => {
+  res.send("NEVX-MD is online 🤖");
+});
 
-━━━━━━ MAIN MENU ━━━━━━
+app.get("/webhook", (req, res) => {
+  const mode = req.query["hub.mode"];
+  const token = req.query["hub.verify_token"];
+  const challenge = req.query["hub.challenge"];
 
-🤖 .ai [question]
-📚 .menu
-ℹ️ .help
-👑 .owner
-⏰ .time
-
-━━━━━━ TOOLS ━━━━━━
-
-🌍 .translate [texte]
-🖼️ .sticker
-📸 .photo
-🎬 .media
-
-━━━━━━ ENTERTAINMENT ━━━━━━
-
-⚽ .football
-🎮 .games
-🧠 .quiz
-🎯 .joke
-
-━━━━━━━━━━━━━━━━━━━━━━
-       POWERED BY NEVX
-━━━━━━━━━━━━━━━━━━━━━━
-`;
-}
-
-function handleCommand(message) {
-  const input = message.trim();
-  const command = input.split(" ")[0].toLowerCase();
-  const args = input.slice(command.length).trim();
-
-  switch (command) {
-    case ".menu":
-      return showMenu();
-
-    case ".help":
-      return "Bienvenue sur NEVX-MD ! Tape .menu pour voir les commandes.";
-
-    case ".owner":
-      return `👑 Owner : ${OWNER}`;
-
-    case ".time":
-      return "⏰ " + new Date().toLocaleString("fr-FR");
-
-    case ".ai":
-      return args
-        ? "🤖 Module IA en préparation : " + args
-        : "Pose une question après .ai";
-
-    case ".translate":
-      return args
-        ? "🌍 Module de traduction en préparation : " + args
-        : "Utilisation : .translate Bonjour";
-
-    case ".sticker":
-      return "🖼️ Module Sticker en préparation.";
-
-    case ".photo":
-      return "📸 Module Photo en préparation.";
-
-    case ".media":
-      return "🎬 Module Media en préparation. Utilise uniquement des contenus autorisés.";
-
-    case ".football":
-      return "⚽ Module Football en préparation.";
-
-    case ".games":
-      return "🎮 Jeux disponibles bientôt !";
-
-    case ".quiz":
-      return "🧠 Quiz NEVX : Quelle est la capitale du Cameroun ? Tape .answer pour répondre.";
-
-    case ".answer":
-      return args.toLowerCase() === "yaoundé"
-        ? "✅ Bonne réponse !"
-        : "❌ Essaie encore !";
-
-    case ".joke":
-      return "😂 Pourquoi les programmeurs aiment-ils le café ? Parce qu'ils ont besoin de Java !";
-
-    default:
-      return "❌ Commande inconnue. Tape .menu";
+  if (mode === "subscribe" && token === VERIFY_TOKEN) {
+    return res.status(200).send(challenge);
   }
+
+  res.sendStatus(403);
+});
+
+async function sendMessage(to, message) {
+  await fetch(
+    `https://graph.facebook.com/vXX.X/${PHONE_NUMBER_ID}/messages`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${WHATSAPP_TOKEN}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to,
+        type: "text",
+        text: { body: message }
+      })
+    }
+  );
 }
 
-// TEST DU PROGRAMME
-console.log(showMenu());
-console.log(handleCommand(".help"));
-console.log(handleCommand(".joke"));
+function command(text) {
+  const cmd = text.trim().toLowerCase();
+
+  if (cmd === ".menu") {
+    return `🤖 NEVX-MD
+
+.menu
+.help
+.owner
+.time
+.joke
+.football
+.games
+.quiz`;
+  }
+
+  if (cmd === ".help") return "Bienvenue sur NEVX-MD !";
+  if (cmd === ".owner") return "👑 OWNER : NEVX";
+  if (cmd === ".time") return "⏰ " + new Date().toLocaleString("fr-FR");
+  if (cmd === ".joke") return "😂 Pourquoi les programmeurs aiment-ils Java ?";
+
+  if (cmd === ".football") return "⚽ Module Football bientôt disponible.";
+  if (cmd === ".games") return "🎮 Jeux bientôt disponibles.";
+  if (cmd === ".quiz") return "🧠 Quelle est la capitale du Cameroun ?";
+
+  return "❌ Commande inconnue. Tape .menu";
+}
+
+app.post("/webhook", async (req, res) => {
+  res.sendStatus(200);
+
+  try {
+    const messages =
+      req.body.entry?.[0]?.changes?.[0]?.value?.messages;
+
+    if (!messages) return;
+
+    for (const msg of messages) {
+      if (msg.type !== "text") continue;
+
+      const reply = command(msg.text.body);
+      await sendMessage(msg.from, reply);
+    }
+  } catch (error) {
+    console.error("Erreur :", error);
+  }
+});
+
+app.listen(PORT, () => {
+  console.log("NEVX-MD démarré sur le port " + PORT);
+});
